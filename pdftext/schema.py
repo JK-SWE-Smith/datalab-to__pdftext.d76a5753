@@ -79,7 +79,7 @@ class Bbox:
             return 0
 
         intersection = self.intersection_area(other)
-        return intersection / self.area
+        return intersection / other.area
 
     def rotate(self, page_width: float, page_height: float, rotation: int) -> Bbox:
         if rotation not in [0, 90, 180, 270]:
