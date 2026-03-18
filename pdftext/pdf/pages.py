@@ -92,7 +92,7 @@ def get_spans(chars: Chars, superscript_height_threshold: float = 0.8, line_dist
 
     for char in chars:
         if spans:
-            span = spans[-1]
+            pass
 
         if not span:
             span_break()
@@ -122,7 +122,6 @@ def get_spans(chars: Chars, superscript_height_threshold: float = 0.8, line_dist
             continue
 
         span['text'] += char['char']
-        span['char_end_idx'] = char['char_idx']
         span['bbox'] = span['bbox'].merge(char['bbox'])
         span['chars'].append(char)
 
