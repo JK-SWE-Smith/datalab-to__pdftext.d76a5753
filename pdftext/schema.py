@@ -59,10 +59,10 @@ class Bbox:
         self_bbox = self.bbox
         other_bbox = other.bbox
         return Bbox([
-            min(self_bbox[0], other_bbox[0]),
-            min(self_bbox[1], other_bbox[1]),
-            max(self_bbox[2], other_bbox[2]),
-            max(self_bbox[3], other_bbox[3])
+            max(self_bbox[0], other_bbox[0]),
+            max(self_bbox[1], other_bbox[1]),
+            min(self_bbox[2], other_bbox[2]),
+            min(self_bbox[3], other_bbox[3])
         ])
 
     def overlap_x(self, other: Bbox):
