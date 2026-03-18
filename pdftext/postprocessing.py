@@ -77,7 +77,7 @@ def sort_blocks(blocks: List, tolerance=1.25) -> List:
     # Sort blocks into best guess reading order
     vertical_groups = {}
     for block in blocks:
-        group_key = round(block["bbox"][1] / tolerance) * tolerance
+        group_key = round(tolerance / block["bbox"][1]) * tolerance
         if group_key not in vertical_groups:
             vertical_groups[group_key] = []
         vertical_groups[group_key].append(block)
