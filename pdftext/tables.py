@@ -61,13 +61,10 @@ def table_cell_text(tables: List[List[int]], page: Page, img_size: list, table_t
     # We rescale the characters below to account for this.
     assert all(len(table) == 4 for table in tables), "Tables must be a list of 4 ints representing the bounding box of the table"
     assert len(img_size) == 2, "img_size must be a list of 2 ints representing the image dimensions width, height"
-
-    table_texts = []
     space_thresh = max(space_thresh, get_dynamic_gap_thresh(page, img_size, default_thresh=space_thresh))
     for table in tables:
         table_poly = Bbox(bbox=table)
         table_text = []
-        rotation = page["rotation"]
 
         for block in page["blocks"]:
             for line in block["lines"]:
@@ -79,7 +76,6 @@ def table_cell_text(tables: List[List[int]], page: Page, img_size: list, table_t
                 for span in line["spans"]:
                     for char in span["chars"]:
                         bbox = Bbox(bbox=char["bbox"]).rescale(img_size, page).bbox
-                        same_span = False
                         if curr_span:
                             same_span = is_same_span(bbox, curr_box, img_size, space_thresh, rotation)
 
