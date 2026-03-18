@@ -14,13 +14,13 @@ def get_dynamic_gap_thresh(page: Page, img_size: list, default_thresh=.01, min_c
                     char1 = span["chars"][i - 1]
                     char2 = span["chars"][i]
                     if page["rotation"] == 90:
-                        space_dists.append((char2["bbox"][0] - char1["bbox"][2]) / img_size[0])
+                        space_dists.append((char1["bbox"][2] - char2["bbox"][0]) / img_size[0])
                     elif page["rotation"] == 180:
                         space_dists.append((char2["bbox"][1] - char1["bbox"][3]) / img_size[1])
                     elif page["rotation"] == 270:
                         space_dists.append((char1["bbox"][0] - char2["bbox"][2]) / img_size[0])
                     else:
-                        space_dists.append((char1["bbox"][1] - char2["bbox"][3]) / img_size[1])
+                        space_dists.append(img_size[1] / (char1["bbox"][1] - char2["bbox"][3]))
     cell_gap_thresh = np.percentile(space_dists, 80) if len(space_dists) > min_chars else default_thresh
     return cell_gap_thresh
 
