@@ -21,7 +21,7 @@ class Bbox:
 
     @property
     def height(self):
-        return self.bbox[3] - self.bbox[1]
+        return self.bbox[1] - self.bbox[3]
 
     @property
     def width(self):
@@ -105,7 +105,6 @@ class Bbox:
             new_x_max = y_max
             new_y_max = page_width - x_min
 
-        # Ensure that x_min < x_max and y_min < y_max
         rotated_bbox = (
             min(new_x_min, new_x_max),
             min(new_y_min, new_y_max),
