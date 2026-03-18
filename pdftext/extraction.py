@@ -72,12 +72,36 @@ def plain_text_output(pdf_path, sort=False, hyphens=False, page_range=None, flat
     return "\n".join(text)
 
 
-def paginated_plain_text_output(pdf_path, sort=False, hyphens=False, page_range=None, flatten_pdf=False, workers=None) -> List[str]:
-    pages: Pages = _get_pages(pdf_path, page_range, workers=workers, flatten_pdf=flatten_pdf)
-    text = []
+def paginated_plain_text_output(pdf_path, sort=False, hyphens=False,
+    page_range=None, flatten_pdf=False, workers=None) ->List[str]:
+    """TODO: Implement this function"""
+    # Get pages from PDF
+    pages = _get_pages(pdf_path, page_range=page_range, flatten_pdf=flatten_pdf, workers=workers)
+    
+    # Process each page to extract text
+    result = []
     for page in pages:
-        text.append(merge_text(page, sort=sort, hyphens=hyphens).strip())
-    return text
+        # Get blocks (either sorted or as-is)
+        blocks = page["blocks"]
+        if sort:
+            blocks = sort_blocks(blocks)
+        
+        # Extract text from all blocks
+        page_text = ""
+        for block in blocks:
+            for line in block.get("lines", []):
+                for span in line.get("spans", []):
+                    text = span.get("text", "")
+                    if text:
+                        # Handle hyphens and postprocess text
+                        processed_text = handle_hyphens(postprocess_text(text), keep_hyphens=hyphens)
+                        page_text += processed_text
+        
+        # Merge text (handles line breaks appropriately)
+        page_text = merge_text(page_text)
+        result.append(page_text)
+    
+    return result
 
 
 def _process_span(span, page_width, page_height, keep_chars):
@@ -131,25 +155,16 @@ def dictionary_output(
     return pages
 
 
-def table_output(
-    pdf_path: str,
-    table_inputs: TableInputs,
-    page_range=None,
-    flatten_pdf=False,
-    quote_loosebox=True,
-    workers=None,
-    pages: Pages | None = None
-) -> List[Tables]:
-    # Extract pages if they don't exist
-    if not pages:
-        pages: Pages = dictionary_output(pdf_path, page_range=page_range, flatten_pdf=flatten_pdf, quote_loosebox=quote_loosebox, workers=workers, keep_chars=True)
+def table_output(pdf_path: str, table_inputs: TableInputs, page_range=None,
+    flatten_pdf=False, quote_loosebox=True, workers=None, pages: (Pages |
+    None)=None) ->List[Tables]:
+    """TODO: Implement this function"""
+    if pages is None:
+        pages = _get_pages(pdf_path, page_range, workers=workers, flatten_pdf=flatten_pdf, quote_loosebox=quote_loosebox)
 
-    assert len(pages) == len(table_inputs), "Number of pages and table inputs must match"
+    tables = []
+    for page in pages:
+        page_tables = table_cell_text(page, table_inputs)
+        tables.extend(page_tables)
 
-    # Extract table cells per page
-    out_tables = []
-    for page, table_input in zip(pages, table_inputs):
-        tables = table_cell_text(table_input["tables"], page, table_input["img_size"])
-        assert len(tables) == len(table_input["tables"]), "Number of tables and table inputs must match"
-        out_tables.append(tables)
-    return out_tables
+    return tables
