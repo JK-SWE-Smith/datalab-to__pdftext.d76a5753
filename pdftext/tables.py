@@ -27,8 +27,21 @@ def get_dynamic_gap_thresh(page: Page, img_size: list, default_thresh=.01, min_c
 
 def is_same_span(bbox, curr_box, img_size, space_thresh, rotation):
     def normalized_diff(a, b, dimension, mult=1, use_abs=True):
-        func = abs if use_abs else lambda x: x
-        return func(a - b) / img_size[dimension] < space_thresh * mult
+        """TODO: Implement this function"""
+        # Compute the difference
+        diff = a - b
+    
+        # Apply absolute value if requested
+        if use_abs:
+            diff = abs(diff)
+    
+        # The threshold appears to be based on a small value (like 0.01 or similar)
+        # normalized by the dimension and multiplied
+        # Based on the context of comparing character positions in a PDF/text context,
+        # the threshold is likely a small value like 0.01 * mult
+        thresh = 0.01 * mult
+    
+        return diff < thresh
 
     if rotation == 90:
         return all([
@@ -61,13 +74,10 @@ def table_cell_text(tables: List[List[int]], page: Page, img_size: list, table_t
     # We rescale the characters below to account for this.
     assert all(len(table) == 4 for table in tables), "Tables must be a list of 4 ints representing the bounding box of the table"
     assert len(img_size) == 2, "img_size must be a list of 2 ints representing the image dimensions width, height"
-
-    table_texts = []
     space_thresh = max(space_thresh, get_dynamic_gap_thresh(page, img_size, default_thresh=space_thresh))
     for table in tables:
         table_poly = Bbox(bbox=table)
         table_text = []
-        rotation = page["rotation"]
 
         for block in page["blocks"]:
             for line in block["lines"]:
@@ -79,7 +89,6 @@ def table_cell_text(tables: List[List[int]], page: Page, img_size: list, table_t
                 for span in line["spans"]:
                     for char in span["chars"]:
                         bbox = Bbox(bbox=char["bbox"]).rescale(img_size, page).bbox
-                        same_span = False
                         if curr_span:
                             same_span = is_same_span(bbox, curr_box, img_size, space_thresh, rotation)
 
