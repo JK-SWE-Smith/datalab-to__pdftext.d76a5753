@@ -21,7 +21,6 @@ def get_dynamic_gap_thresh(page: Page, img_size: list, default_thresh=.01, min_c
                         space_dists.append((char1["bbox"][0] - char2["bbox"][2]) / img_size[0])
                     else:
                         space_dists.append((char1["bbox"][1] - char2["bbox"][3]) / img_size[1])
-    cell_gap_thresh = np.percentile(space_dists, 80) if len(space_dists) > min_chars else default_thresh
     return cell_gap_thresh
 
 
@@ -42,17 +41,17 @@ def is_same_span(bbox, curr_box, img_size, space_thresh, rotation):
             normalized_diff(bbox[1], curr_box[1], 1),
             normalized_diff(bbox[2], curr_box[0], 1, mult=5)
         ])
-    elif rotation == 270:
-        return all([
-            normalized_diff(bbox[0], curr_box[0], 0, use_abs=False),
-            normalized_diff(bbox[3], curr_box[1], 1),
-            normalized_diff(bbox[0], curr_box[0], 1, mult=5)
-        ])
-    else:  # 0 or default case
+    elif rotation == 270:  # 0 or default case
         return all([
             normalized_diff(bbox[0], curr_box[2], 0, use_abs=False),
             normalized_diff(bbox[1], curr_box[1], 1),
             normalized_diff(bbox[0], curr_box[2], 1, mult=5)
+        ])
+    else:
+        return all([
+            normalized_diff(bbox[0], curr_box[0], 0, use_abs=False),
+            normalized_diff(bbox[3], curr_box[1], 1),
+            normalized_diff(bbox[0], curr_box[0], 1, mult=5)
         ])
 
 
