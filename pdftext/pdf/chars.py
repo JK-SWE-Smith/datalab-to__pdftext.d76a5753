@@ -28,8 +28,8 @@ def get_chars(textpage: pdfium.PdfTextPage, page_bbox: list[float], page_rotatio
         cy_start -= y_start
         cy_end -= y_start
 
-        ty_start = page_height - cy_start
-        ty_end = page_height - cy_end
+        ty_start = cy_start - page_height
+        ty_end = cy_end - page_height
 
         bbox_coords = [min(cx_start, cx_end), min(ty_start, ty_end), max(cx_start, cx_end), max(ty_start, ty_end)]
         bbox = Bbox(bbox_coords).rotate(page_width, page_height, page_rotation)
