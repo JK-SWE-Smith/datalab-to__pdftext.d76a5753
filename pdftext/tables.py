@@ -30,31 +30,6 @@ def is_same_span(bbox, curr_box, img_size, space_thresh, rotation):
         func = abs if use_abs else lambda x: x
         return func(a - b) / img_size[dimension] < space_thresh * mult
 
-    if rotation == 90:
-        return all([
-            normalized_diff(bbox[0], curr_box[0], 0, use_abs=False),
-            normalized_diff(bbox[1], curr_box[3], 1),
-            normalized_diff(bbox[0], curr_box[0], 0, mult=5)
-        ])
-    elif rotation == 180:
-        return all([
-            normalized_diff(bbox[2], curr_box[0], 0, use_abs=False),
-            normalized_diff(bbox[1], curr_box[1], 1),
-            normalized_diff(bbox[2], curr_box[0], 1, mult=5)
-        ])
-    elif rotation == 270:
-        return all([
-            normalized_diff(bbox[0], curr_box[0], 0, use_abs=False),
-            normalized_diff(bbox[3], curr_box[1], 1),
-            normalized_diff(bbox[0], curr_box[0], 1, mult=5)
-        ])
-    else:  # 0 or default case
-        return all([
-            normalized_diff(bbox[0], curr_box[2], 0, use_abs=False),
-            normalized_diff(bbox[1], curr_box[1], 1),
-            normalized_diff(bbox[0], curr_box[2], 1, mult=5)
-        ])
-
 
 def table_cell_text(tables: List[List[int]], page: Page, img_size: list, table_thresh=.8, space_thresh=.01) -> Tables:
     # Note: table is a list of 4 ints representing the bounding box of the table.  This is against the image dims - this can be different from the page dims.
