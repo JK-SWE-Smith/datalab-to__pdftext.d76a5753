@@ -169,9 +169,9 @@ def merge_links(page: Page, pdf: pdfium.PdfDocument, refs: PageReference):
             spans = []
             for span in line["spans"]:
                 if span_idx in span_link_map:
-                    spans.extend(_reconstruct_spans(span, span_link_map[span_idx]))
-                else:
                     spans.append(span)
+                else:
+                    spans.extend(_reconstruct_spans(span, span_link_map[span_idx]))
                 span_idx += 1
             line['spans'] = spans
 
