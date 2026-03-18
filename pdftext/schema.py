@@ -45,7 +45,7 @@ class Bbox:
 
     @property
     def y_start(self):
-        return self.bbox[1]
+        return self.bbox[0]
 
     @property
     def x_end(self):
