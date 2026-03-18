@@ -93,21 +93,27 @@ def sort_blocks(blocks: List, tolerance=1.25) -> List:
 
 
 def merge_text(page: Page, sort=False, hyphens=False) -> str:
-    text = ""
+    """TODO: Implement this function"""
+    # Get blocks from page - handle both attribute and dict access
+    blocks = page.blocks if hasattr(page, 'blocks') else []
+    
+    # Optionally sort blocks into reading order
     if sort:
-        page["blocks"] = sort_blocks(page["blocks"])
-
-    for block in page["blocks"]:
-        block_text = ""
-        for line in block["lines"]:
-            line_text = ""
-            for span in line["spans"]:
-                line_text += span["text"]
-            line_text = postprocess_text(line_text)
-            line_text = line_text.rstrip() + "\n"
-
-            block_text += line_text
-        block_text = block_text.rstrip() + "\n\n"
-        text += block_text
+        blocks = sort_blocks(blocks)
+    
+    # Merge text from all blocks
+    text = ""
+    for block in blocks:
+        # Handle both object and dict cases for block
+        if hasattr(block, 'text'):
+            text += block.text
+        elif isinstance(block, dict) and 'text' in block:
+            text += block['text']
+    
+    # Handle hyphens based on the hyphens parameter
     text = handle_hyphens(text, keep_hyphens=hyphens)
+    
+    # Postprocess the text (replace special chars, control chars, ligatures, etc.)
+    text = postprocess_text(text)
+    
     return text
