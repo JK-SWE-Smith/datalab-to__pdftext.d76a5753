@@ -139,23 +139,18 @@ def merge_links(page: Page, pdf: pdfium.PdfDocument, refs: PageReference):
 
     span_link_map: Dict[int, List[Link]] = {}
     for link_idx, link in enumerate(links):
-        intersection_link = intersection_matrix[link_idx]
         if intersection_link.sum() == 0:
             continue
 
         max_intersection = intersection_link.argmax()
         span = spans[max_intersection]
-
-        dest_page = link['dest_page']
         if dest_page is not None:
             if link['dest_pos']:
-                dest_pos = link['dest_pos']
+                pass
             else:
                 # Don't link to self if there is no dest_pos
                 if dest_page == page_id:
                     continue
-                # if we don't have a dest pos, we just link to the top of the page
-                dest_pos = [0.0, 0.0]
 
             ref = refs.add_ref(dest_page, dest_pos)
             link['url'] = ref.url
@@ -173,7 +168,6 @@ def merge_links(page: Page, pdf: pdfium.PdfDocument, refs: PageReference):
                 else:
                     spans.append(span)
                 span_idx += 1
-            line['spans'] = spans
 
 
 def _reconstruct_spans(orig_span: dict, links: List[Link]) -> List[Span]:
