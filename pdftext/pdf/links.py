@@ -49,77 +49,56 @@ def _xy_to_scaled_pos(x, y, page_bbox, page_rotation, expand_by=1) -> List[float
 
 
 def get_links(page_idx: int, pdf: pdfium.PdfDocument) -> List[Link]:
-    urls = []
-
-    page = pdf.get_page(page_idx)
-    page_bbox: List[float] = page.get_bbox()
-    page_rotation = 0
-    try:
-        page_rotation = page.get_rotation()
-    except:
-        pass
-
-    annot_count = pdfium_c.FPDFPage_GetAnnotCount(page)
-    for i in range(annot_count):
-        link: Link = {
-            'page': page_idx,
-            'bbox': None,
-            'dest_page': None,
-            'dest_pos': None,
-            'url': None,
-        }
-        annot = pdfium_c.FPDFPage_GetAnnot(page, i)
-        if pdfium_c.FPDFAnnot_GetSubtype(annot) != pdfium_c.FPDF_ANNOT_LINK:
+    """Extract links from a PDF page."""
+    # Get the page
+    page = pdf[page_idx]
+    
+    # Get page properties for coordinate transformation
+    page_bbox = page.get_bbox()
+    page_rotation = page.get_rotation()
+    
+    links: List[Link] = []
+    
+    # Iterate through annotations to find links
+    for annot in page:
+        # Check if this is a link annotation
+        if annot.type != "Link":
             continue
-
-        fs_rect = pdfium_c.FS_RECTF()
-        success = pdfium_c.FPDFAnnot_GetRect(annot, fs_rect)
-        if not success:
-            continue
-
-        link['bbox'] = _rect_to_scaled_bbox(
-            [fs_rect.left, fs_rect.top, fs_rect.right, fs_rect.bottom],
-            page_bbox, page_rotation
-        )
-
-        link_obj = pdfium_c.FPDFAnnot_GetLink(annot)
-
-        dest = pdfium_c.FPDFLink_GetDest(pdf, link_obj)
+        
+        # Get the annotation's bounding box
+        rect = annot.rect  # [x_min, y_min, x_max, y_max]
+        
+        # Convert to scaled bbox
+        bbox = _rect_to_scaled_bbox(rect, page_bbox, page_rotation)
+        
+        # Try to get the destination
+        dest = annot.get_dest()
+        dest_page = None
+        dest_pos = None
+        
         if dest:
-            tgt_page = pdfium_c.FPDFDest_GetDestPageIndex(pdf, dest)
-            link['dest_page'] = tgt_page
-            dest_position = _get_dest_position(dest)
-            if dest_position:
-                link['dest_pos'] = _xy_to_scaled_pos(*dest_position, page_bbox, page_rotation)
-
-        else:
-            action = pdfium_c.FPDFLink_GetAction(link_obj)
-            a_type = pdfium_c.FPDFAction_GetType(action)
-
-            if a_type == pdfium_c.PDFACTION_UNSUPPORTED:
-                continue
-
-            elif a_type == pdfium_c.PDFACTION_GOTO:
-                # Goto a page
-                dest = pdfium_c.FPDFAction_GetDest(pdf, action)
-                if dest:
-                    tgt_page = pdfium_c.FPDFDest_GetDestPageIndex(pdf, dest)
-                    link['dest_page'] = tgt_page
-                    dest_position = _get_dest_position(dest)
-                    if dest_position:
-                        link['dest_pos'] = _xy_to_scaled_pos(*dest_position, page_bbox, page_rotation)
-
-            elif a_type == pdfium_c.PDFACTION_URI:
-                # External link
-                needed_len = pdfium_c.FPDFAction_GetURIPath(pdf, action, None, 0)
-                if needed_len > 0:
-                    buf = ctypes.create_string_buffer(needed_len)
-                    pdfium_c.FPDFAction_GetURIPath(pdf, action, buf, needed_len)
-                    uri = buf.raw[:needed_len].decode('utf-8', errors='replace').rstrip('\x00')
-                    link["url"] = uri
-
-        urls.append(link)
-    return urls
+            # Get the destination page
+            dest_page = dest.get_page_index(pdf)
+            
+            # Get the position within the destination page
+            dest_pos = _get_dest_position(dest)
+        
+        # If no dest, try to get URI action
+        if dest is None:
+            action = annot.get_action()
+            if action and action.type == "URI":
+                # For URI links, we don't have a dest_page or dest_pos
+                # The URL will be set later in merge_links
+                pass
+        
+        link: Link = {
+            "bbox": bbox,
+            "dest_page": dest_page,
+            "dest_pos": dest_pos,
+        }
+        links.append(link)
+    
+    return links
 
 
 def merge_links(page: Page, pdf: pdfium.PdfDocument, refs: PageReference):
