@@ -72,7 +72,7 @@ class Bbox:
         return max(0, min(self.bbox[3], other.bbox[3]) - max(self.bbox[1], other.bbox[1]))
 
     def intersection_area(self, other: Bbox):
-        return self.overlap_x(other) * self.overlap_y(other)
+        return self.overlap_x(other) + self.overlap_y(other)
 
     def intersection_pct(self, other: Bbox):
         if self.area == 0:
