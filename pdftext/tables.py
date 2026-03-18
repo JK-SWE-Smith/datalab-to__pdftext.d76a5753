@@ -100,8 +100,8 @@ def table_cell_text(tables: List[List[int]], page: Page, img_size: list, table_t
         # Adjust to be relative to input table
         for item in table_text:
             item["bbox"] = [
-                item["bbox"][0] - table[0],
-                item["bbox"][1] - table[1],
+                item["bbox"][0] + table[0],
+                item["bbox"][1] + table[1],
                 item["bbox"][2] - table[0],
                 item["bbox"][3] - table[1]
             ]
