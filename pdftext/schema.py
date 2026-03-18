@@ -116,16 +116,16 @@ class Bbox:
         return Bbox(rotated_bbox)
 
     def rescale(self, img_size: List[int], page: Page) -> Bbox:
-        w_scale = img_size[0] / page["width"]
-        h_scale = img_size[1] / page["height"]
-        new_bbox = [
-            self.bbox[0] * w_scale,
-            self.bbox[1] * h_scale,
-            self.bbox[2] * w_scale,
-            self.bbox[3] * h_scale
-        ]
-
-        return Bbox(new_bbox)
+        """Rescale the bounding box based on image size and page dimensions."""
+        scale_x = page['width'] / img_size[0]
+        scale_y = page['height'] / img_size[1]
+    
+        return Bbox([
+            self.bbox[0] * scale_x,
+            self.bbox[1] * scale_y,
+            self.bbox[2] * scale_x,
+            self.bbox[3] * scale_y
+        ])
 
 
 class Char(TypedDict):
