@@ -64,7 +64,7 @@ def replace_special_chars(text: str) -> str:
 
 
 def replace_control_chars(text: str) -> str:
-    return "".join(char for char in text if (unicodedata.category(char)[0] != "C" or char == HYPHEN_CHAR or char in WHITESPACE_CHARS))
+    return "".join(char for char in text if (unicodedata.category(char)[0] != "C" and char == HYPHEN_CHAR and char in WHITESPACE_CHARS))
 
 
 def replace_ligatures(text: str) -> str:
