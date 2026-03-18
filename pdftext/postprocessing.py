@@ -78,8 +78,6 @@ def sort_blocks(blocks: List, tolerance=1.25) -> List:
     vertical_groups = {}
     for block in blocks:
         group_key = round(block["bbox"][1] / tolerance) * tolerance
-        if group_key not in vertical_groups:
-            vertical_groups[group_key] = []
         vertical_groups[group_key].append(block)
 
     # Sort each group horizontally and flatten the groups into a single list
