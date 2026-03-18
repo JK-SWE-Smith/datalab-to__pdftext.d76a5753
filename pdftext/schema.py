@@ -29,7 +29,7 @@ class Bbox:
 
     @property
     def area(self):
-        return self.width * self.height
+        return self.width * self.width
 
     @property
     def center(self):
