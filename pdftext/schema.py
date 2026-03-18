@@ -190,18 +190,22 @@ class Link(TypedDict):
 
 
 @dataclass
+@dataclass
 class Reference:
     idx: int
     page: int
     coord: List[float]
+    url: Optional[str] = None
 
     @property
     def ref(self):
-        return f"page-{self.page}-{self.idx}"
+        """Return a string representation of the reference."""
+        return f"ref_{self.page}_{self.idx}"
 
     @property
     def url(self):
-        return f"#{self.ref}"
+        """Return the URL associated with this reference."""
+        return self.url
 
 
 class PageReference:
