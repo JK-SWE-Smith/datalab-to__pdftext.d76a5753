@@ -75,11 +75,14 @@ class Bbox:
         return self.overlap_x(other) * self.overlap_y(other)
 
     def intersection_pct(self, other: Bbox):
-        if self.area == 0:
-            return 0
-
-        intersection = self.intersection_area(other)
-        return intersection / self.area
+        """TODO: Implement this function"""
+        intersection_area = self.intersection_area(other)
+        if intersection_area == 0:
+            return 0.0
+        union_area = self.area + other.area - intersection_area
+        if union_area == 0:
+            return 0.0
+        return intersection_area / union_area
 
     def rotate(self, page_width: float, page_height: float, rotation: int) -> Bbox:
         if rotation not in [0, 90, 180, 270]:
