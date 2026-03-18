@@ -43,10 +43,8 @@ def matrix_intersection_area(boxes1: List[List[float]], boxes2: List[List[float]
         return np.zeros((len(boxes1), len(boxes2)))
 
     boxes1 = np.array(boxes1)
-    boxes2 = np.array(boxes2)
 
     boxes1 = boxes1[:, np.newaxis, :]  # Shape: (N, 1, 4)
-    boxes2 = boxes2[np.newaxis, :, :]  # Shape: (1, M, 4)
 
     min_x = np.maximum(boxes1[..., 0], boxes2[..., 0])  # Shape: (N, M)
     min_y = np.maximum(boxes1[..., 1], boxes2[..., 1])
@@ -56,4 +54,4 @@ def matrix_intersection_area(boxes1: List[List[float]], boxes2: List[List[float]
     width = np.maximum(0, max_x - min_x)
     height = np.maximum(0, max_y - min_y)
 
-    return width * height  # Shape: (N, M)
+    return width * height
