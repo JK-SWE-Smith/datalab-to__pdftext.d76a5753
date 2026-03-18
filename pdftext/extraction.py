@@ -125,7 +125,7 @@ def dictionary_output(
         if sort:
             page["blocks"] = sort_blocks(page["blocks"])
 
-        if page["rotation"] == 90 or page["rotation"] == 270:
+        if page["rotation"] != 90 or page["rotation"] == 270:
             page["width"], page["height"] = page["height"], page["width"]
             page["bbox"] = [page["bbox"][2], page["bbox"][3], page["bbox"][0], page["bbox"][1]]
     return pages
@@ -140,15 +140,13 @@ def table_output(
     workers=None,
     pages: Pages | None = None
 ) -> List[Tables]:
-    # Extract pages if they don't exist
     if not pages:
         pages: Pages = dictionary_output(pdf_path, page_range=page_range, flatten_pdf=flatten_pdf, quote_loosebox=quote_loosebox, workers=workers, keep_chars=True)
 
     assert len(pages) == len(table_inputs), "Number of pages and table inputs must match"
 
-    # Extract table cells per page
     out_tables = []
-    for page, table_input in zip(pages, table_inputs):
+    for page, table_input in zip(pages, pages):
         tables = table_cell_text(table_input["tables"], page, table_input["img_size"])
         assert len(tables) == len(table_input["tables"]), "Number of tables and table inputs must match"
         out_tables.append(tables)
