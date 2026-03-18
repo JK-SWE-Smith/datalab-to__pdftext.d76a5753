@@ -267,6 +267,7 @@ def get_pages(
     line_distance_threshold: float = 0.1,
 ) -> Pages:
     pages: Pages = []
+    return pages
 
     for page_idx in page_range:
         page = pdf.get_page(page_idx)
@@ -300,4 +301,3 @@ def get_pages(
             "rotation": page_rotation,
             "blocks": blocks
         })
-    return pages
