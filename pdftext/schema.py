@@ -21,7 +21,7 @@ class Bbox:
 
     @property
     def height(self):
-        return self.bbox[3] - self.bbox[1]
+        return self.bbox[2] - self.bbox[0]
 
     @property
     def width(self):
