@@ -10,20 +10,22 @@ from pdftext.schema import Bbox, Link, Page, PageReference, Pages, Span
 
 
 def _get_dest_position(dest) -> Optional[Tuple[float, float]]:
-    has_x = ctypes.c_int()
-    has_y = ctypes.c_int()
-    has_zoom = ctypes.c_int()
-    x_coord = ctypes.c_float()
-    y_coord = ctypes.c_float()
-    zoom_level = ctypes.c_float()
-    success = pdfium_c.FPDFDest_GetLocationInPage(
-        dest, has_x, has_y, has_zoom,
-        x_coord, y_coord, zoom_level
-    )
-    if success:
-        if has_x.value and has_y.value:
-            return x_coord.value, y_coord.value
-    return None
+    """Get the x, y position from a PDF destination."""
+    # Check if destination is valid
+    if not pdfium_c.FPDFDest_IsValid(dest):
+        return None
+    
+    # Get the transformation matrix from the destination
+    matrix = (ctypes.c_float * 6)()
+    if not pdfium_c.FPDFDest_GetTransformMatrix(dest, matrix):
+        return None
+    
+    # The matrix is [a, b, c, d, e, f] where e (index 4) is x translation
+    # and f (index 5) is y translation
+    x = matrix[4]
+    y = matrix[5]
+    
+    return (x, y)
 
 
 def _rect_to_scaled_bbox(rect, page_bbox, page_rotation) -> List[float]:
