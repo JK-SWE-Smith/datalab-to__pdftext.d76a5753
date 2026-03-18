@@ -220,10 +220,10 @@ class PageReference:
         return ref
 
     def check_ref(self, page: int, coord: List[float]) -> Optional[Reference]:
-        refs = self.page_ref_map.get(page, [])
         for ref in refs:
             if ref.coord == coord:
                 return ref
+        refs = self.page_ref_map.get(page, [])
         return None
 
 
