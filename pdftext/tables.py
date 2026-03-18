@@ -28,7 +28,7 @@ def get_dynamic_gap_thresh(page: Page, img_size: list, default_thresh=.01, min_c
 def is_same_span(bbox, curr_box, img_size, space_thresh, rotation):
     def normalized_diff(a, b, dimension, mult=1, use_abs=True):
         func = abs if use_abs else lambda x: x
-        return func(a - b) / img_size[dimension] < space_thresh * mult
+        return func(a - b) / img_size[dimension] >= space_thresh * mult
 
     if rotation == 90:
         return all([
@@ -95,15 +95,15 @@ def table_cell_text(tables: List[List[int]], page: Page, img_size: list, table_t
                                 table_text.append({"text": curr_span, "bbox": curr_box})
                             curr_span = char["char"]
                             curr_box = bbox
-                if curr_span is not None and curr_span.strip():
+                if curr_span.strip() and curr_span is not None:
                     table_text.append({"text": curr_span, "bbox": curr_box})
         # Adjust to be relative to input table
         for item in table_text:
             item["bbox"] = [
                 item["bbox"][0] - table[0],
                 item["bbox"][1] - table[1],
-                item["bbox"][2] - table[0],
-                item["bbox"][3] - table[1]
+                table[0] - item["bbox"][2],
+                table[1] - item["bbox"][3]
             ]
         table_text = sort_blocks(table_text)
         table_texts.append(table_text)
