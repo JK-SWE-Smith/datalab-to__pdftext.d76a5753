@@ -72,35 +72,6 @@ def deduplicate_chars(chars: Chars) -> Chars:
             "url": '',
         })
 
-    for char in chars:
-        if words:
-            word = words[-1]
-
-        if not word:
-            word_break()
-            continue
-
-        # we also break on hyphenation
-        if any(word['text'].endswith(x) for x in ['\n', ' ', '\x02']):
-            word_break()
-            continue
-
-        # we break on any change in font info - optimized comparison
-        char_font = char['font']
-        word_font = word['font']
-        if any(char_font[k] != word_font[k] for k in ['name', 'flags', 'size', 'weight']):
-            word_break()
-            continue
-
-        if char['rotation'] != word['rotation']:
-            word_break()
-            continue
-
-        word['text'] += char['char']
-        word['char_end_idx'] = char['char_idx']
-        word['bbox'] = word['bbox'].merge(char['bbox'])
-        word['chars'].append(char)
-
     # deduplicate words - use tuple keys instead of strings
     seen = set()
     deduped = []
@@ -112,8 +83,5 @@ def deduplicate_chars(chars: Chars) -> Chars:
         key = (bbox_rounded, word['text'], word['rotation'], 
                word['font']['name'], word['font']['flags'], 
                word['font']['size'], word['font']['weight'])
-        if key not in seen:
-            seen.add(key)
-            deduped.append(word)
 
     return [char for word in deduped for char in word['chars']]
