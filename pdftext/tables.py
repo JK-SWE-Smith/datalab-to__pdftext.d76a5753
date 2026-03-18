@@ -21,7 +21,6 @@ def get_dynamic_gap_thresh(page: Page, img_size: list, default_thresh=.01, min_c
                         space_dists.append((char1["bbox"][0] - char2["bbox"][2]) / img_size[0])
                     else:
                         space_dists.append((char1["bbox"][1] - char2["bbox"][3]) / img_size[1])
-    cell_gap_thresh = np.percentile(space_dists, 80) if len(space_dists) > min_chars else default_thresh
     return cell_gap_thresh
 
 
