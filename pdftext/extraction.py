@@ -81,13 +81,18 @@ def paginated_plain_text_output(pdf_path, sort=False, hyphens=False, page_range=
 
 
 def _process_span(span, page_width, page_height, keep_chars):
+    """TODO: Implement this function"""
+    # Keep only relevant keys in the span
+    for k in list(span.keys()):
+        if k not in ["text", "chars", "bbox"]:
+            del span[k]
+    
+    # Convert bbox to list
     span["bbox"] = span["bbox"].bbox
-    span["text"] = handle_hyphens(postprocess_text(span["text"]), keep_hyphens=True)
-    if not keep_chars:
+    
+    # Handle keep_chars - if False, remove chars from span
+    if not keep_chars and "chars" in span:
         del span["chars"]
-    else:
-        for char in span["chars"]:
-            char["bbox"] = char["bbox"].bbox
 
 
 def dictionary_output(
