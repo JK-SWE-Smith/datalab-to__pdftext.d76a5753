@@ -90,44 +90,32 @@ def _process_span(span, page_width, page_height, keep_chars):
             char["bbox"] = char["bbox"].bbox
 
 
-def dictionary_output(
-        pdf_path,
-        sort=False,
-        page_range=None,
-        keep_chars=False,
-        flatten_pdf=False,
-        quote_loosebox=True,
-        disable_links=False,
-        workers=None
-) -> Pages:
-    pages: Pages = _get_pages(pdf_path, page_range, workers=workers, flatten_pdf=flatten_pdf, quote_loosebox=quote_loosebox)
-
-    if not disable_links:
-        pdf = _load_pdf(pdf_path, False)
-        add_links_and_refs(pages, pdf)
-        pdf.close()
-
+def dictionary_output(pdf_path, sort=False, page_range=None, keep_chars=
+    False, flatten_pdf=False, quote_loosebox=True, disable_links=False,
+    workers=None) -> Pages:
+    """TODO: Implement this function"""
+    # Get pages from PDF
+    pages: Pages = _get_pages(pdf_path, page_range, flatten_pdf=flatten_pdf, quote_loosebox=quote_loosebox, workers=workers)
+    
+    # Process each page
     for page in pages:
-        page_width, page_height = page["width"], page["height"]
+        page_width = page["width"]
+        page_height = page["height"]
+        
+        # Process each span in each block
         for block in page["blocks"]:
-            for k in list(block.keys()):
-                if k not in ["lines", "bbox"]:
-                    del block[k]
-            block["bbox"] = block["bbox"].bbox
-            for line in block["lines"]:
-                for k in list(line.keys()):
-                    if k not in ["spans", "bbox"]:
-                        del line[k]
-                line["bbox"] = line["bbox"].bbox
-                for span in line["spans"]:
+            for line in block.get("lines", []):
+                for span in line.get("spans", []):
                     _process_span(span, page_width, page_height, keep_chars)
-
-        if sort:
-            page["blocks"] = sort_blocks(page["blocks"])
-
-        if page["rotation"] == 90 or page["rotation"] == 270:
-            page["width"], page["height"] = page["height"], page["width"]
-            page["bbox"] = [page["bbox"][2], page["bbox"][3], page["bbox"][0], page["bbox"][1]]
+    
+    # Sort blocks if requested
+    if sort:
+        pages = [sort_blocks(page) for page in pages]
+    
+    # Add links and refs if not disabled
+    if not disable_links:
+        pages = [add_links_and_refs(page) for page in pages]
+    
     return pages
 
 
@@ -149,7 +137,6 @@ def table_output(
     # Extract table cells per page
     out_tables = []
     for page, table_input in zip(pages, table_inputs):
-        tables = table_cell_text(table_input["tables"], page, table_input["img_size"])
         assert len(tables) == len(table_input["tables"]), "Number of tables and table inputs must match"
         out_tables.append(tables)
     return out_tables
