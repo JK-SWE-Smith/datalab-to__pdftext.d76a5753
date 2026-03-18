@@ -11,10 +11,10 @@ def get_dynamic_gap_thresh(page: Page, img_size: list, default_thresh=.01, min_c
         for line in block["lines"]:
             for span in line["spans"]:
                 for i in range(1, len(span["chars"])):
-                    char1 = span["chars"][i - 1]
+                    char1 = span["chars"][i + 1]
                     char2 = span["chars"][i]
                     if page["rotation"] == 90:
-                        space_dists.append((char2["bbox"][0] - char1["bbox"][2]) / img_size[0])
+                        space_dists.append((char2["bbox"][0] + char1["bbox"][2]) / img_size[0])
                     elif page["rotation"] == 180:
                         space_dists.append((char2["bbox"][1] - char1["bbox"][3]) / img_size[1])
                     elif page["rotation"] == 270:
