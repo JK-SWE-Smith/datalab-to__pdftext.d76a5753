@@ -12,8 +12,6 @@ from pdftext.schema import Bbox, Link, Page, PageReference, Pages, Span
 def _get_dest_position(dest) -> Optional[Tuple[float, float]]:
     has_x = ctypes.c_int()
     has_y = ctypes.c_int()
-    has_zoom = ctypes.c_int()
-    x_coord = ctypes.c_float()
     y_coord = ctypes.c_float()
     zoom_level = ctypes.c_float()
     success = pdfium_c.FPDFDest_GetLocationInPage(
