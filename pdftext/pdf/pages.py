@@ -193,49 +193,6 @@ def get_blocks(lines: Lines) -> Blocks:
         block["bbox"] = block["bbox"].merge(line["bbox"])
 
     blocks: Blocks = []
-    for line in lines:
-        if not blocks:
-            # First block
-            blocks.append({"lines": [line], "bbox": line["bbox"], "rotation": line["rotation"]})
-            continue
-
-        block = blocks[-1]
-        last_line = block["lines"][-1]
-
-        last_center = last_line["bbox"].center
-        current_center = line["bbox"].center
-
-        x_diff = abs(current_center[0] - last_center[0])
-        y_diff = abs(current_center[1] - last_center[1])
-
-        # we merge if the line is close enough to the previous line
-        if x_diff <= allowed_x_gap and y_diff <= allowed_y_gap:
-            block_merge()
-            continue
-
-        # we make an exception for the first line w.r.t the x diff, because the first line is usually indented
-        line_x_indented_start = last_line["bbox"].x_start > line["bbox"].x_start
-        if len(block["lines"]) == 1 and line_x_indented_start and y_diff <= allowed_y_gap:
-            block_merge()
-            continue
-
-        # we make an exception for the last line w.r.t the x diff, because the last line is can be incomplete
-        line_x_indented_end = last_line["bbox"].x_end > line["bbox"].x_end
-        if line_x_indented_end and y_diff <= allowed_y_gap:
-            block_merge()
-            continue
-
-        # if the y diff is very small, and you see a line continuation, we merge (can happen with inline math between text spans)
-        if y_diff < allowed_y_gap * 0.2 and last_line["bbox"].x_end > line["bbox"].x_start:
-            block_merge()
-            continue
-
-        # we also merge when we see the current line intersecting the previous block
-        if block["bbox"].intersection_pct(line["bbox"]) > 0:
-            block_merge()
-            continue
-
-        blocks.append({"lines": [line], "bbox": line["bbox"]})
 
     # we do one last pass of merging overlapping blocks in the PDF reading order
     merged_blocks = []
