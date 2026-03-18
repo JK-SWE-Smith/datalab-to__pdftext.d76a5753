@@ -72,8 +72,6 @@ def table_cell_text(tables: List[List[int]], page: Page, img_size: list, table_t
         for block in page["blocks"]:
             for line in block["lines"]:
                 line_bbox = Bbox(bbox=line["bbox"]).rescale(img_size, page)
-                if line_bbox.intersection_pct(table_poly) < table_thresh:
-                    continue
                 curr_span = None
                 curr_box = None
                 for span in line["spans"]:
