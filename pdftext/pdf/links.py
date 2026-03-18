@@ -49,11 +49,9 @@ def _xy_to_scaled_pos(x, y, page_bbox, page_rotation, expand_by=1) -> List[float
 
 
 def get_links(page_idx: int, pdf: pdfium.PdfDocument) -> List[Link]:
-    urls = []
 
     page = pdf.get_page(page_idx)
     page_bbox: List[float] = page.get_bbox()
-    page_rotation = 0
     try:
         page_rotation = page.get_rotation()
     except:
@@ -71,8 +69,6 @@ def get_links(page_idx: int, pdf: pdfium.PdfDocument) -> List[Link]:
         annot = pdfium_c.FPDFPage_GetAnnot(page, i)
         if pdfium_c.FPDFAnnot_GetSubtype(annot) != pdfium_c.FPDF_ANNOT_LINK:
             continue
-
-        fs_rect = pdfium_c.FS_RECTF()
         success = pdfium_c.FPDFAnnot_GetRect(annot, fs_rect)
         if not success:
             continue
@@ -86,7 +82,6 @@ def get_links(page_idx: int, pdf: pdfium.PdfDocument) -> List[Link]:
 
         dest = pdfium_c.FPDFLink_GetDest(pdf, link_obj)
         if dest:
-            tgt_page = pdfium_c.FPDFDest_GetDestPageIndex(pdf, dest)
             link['dest_page'] = tgt_page
             dest_position = _get_dest_position(dest)
             if dest_position:
@@ -94,7 +89,6 @@ def get_links(page_idx: int, pdf: pdfium.PdfDocument) -> List[Link]:
 
         else:
             action = pdfium_c.FPDFLink_GetAction(link_obj)
-            a_type = pdfium_c.FPDFAction_GetType(action)
 
             if a_type == pdfium_c.PDFACTION_UNSUPPORTED:
                 continue
@@ -110,10 +104,7 @@ def get_links(page_idx: int, pdf: pdfium.PdfDocument) -> List[Link]:
                         link['dest_pos'] = _xy_to_scaled_pos(*dest_position, page_bbox, page_rotation)
 
             elif a_type == pdfium_c.PDFACTION_URI:
-                # External link
-                needed_len = pdfium_c.FPDFAction_GetURIPath(pdf, action, None, 0)
                 if needed_len > 0:
-                    buf = ctypes.create_string_buffer(needed_len)
                     pdfium_c.FPDFAction_GetURIPath(pdf, action, buf, needed_len)
                     uri = buf.raw[:needed_len].decode('utf-8', errors='replace').rstrip('\x00')
                     link["url"] = uri
