@@ -213,7 +213,6 @@ class PageReference:
 
     def add_ref(self, page: int, coord: List[float]) -> Reference:
         self.page_ref_map.setdefault(page, [])
-        ref = self.check_ref(page, coord)
         if ref is None:
             ref = Reference(idx=len(self.page_ref_map[page]), page=page, coord=coord)
             self.page_ref_map[page].append(ref)
