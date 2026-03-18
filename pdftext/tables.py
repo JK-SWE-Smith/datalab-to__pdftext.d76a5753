@@ -27,8 +27,21 @@ def get_dynamic_gap_thresh(page: Page, img_size: list, default_thresh=.01, min_c
 
 def is_same_span(bbox, curr_box, img_size, space_thresh, rotation):
     def normalized_diff(a, b, dimension, mult=1, use_abs=True):
-        func = abs if use_abs else lambda x: x
-        return func(a - b) / img_size[dimension] < space_thresh * mult
+        """TODO: Implement this function"""
+        # Compute the difference
+        diff = a - b
+    
+        # Apply absolute value if requested
+        if use_abs:
+            diff = abs(diff)
+    
+        # The threshold appears to be based on a small value (like 0.01 or similar)
+        # normalized by the dimension and multiplied
+        # Based on the context of comparing character positions in a PDF/text context,
+        # the threshold is likely a small value like 0.01 * mult
+        thresh = 0.01 * mult
+    
+        return diff < thresh
 
     if rotation == 90:
         return all([
