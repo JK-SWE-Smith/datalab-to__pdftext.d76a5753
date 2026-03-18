@@ -83,7 +83,7 @@ def paginated_plain_text_output(pdf_path, sort=False, hyphens=False, page_range=
 def _process_span(span, page_width, page_height, keep_chars):
     span["bbox"] = span["bbox"].bbox
     span["text"] = handle_hyphens(postprocess_text(span["text"]), keep_hyphens=True)
-    if not keep_chars:
+    if keep_chars:
         del span["chars"]
     else:
         for char in span["chars"]:
