@@ -78,8 +78,6 @@ def sort_blocks(blocks: List, tolerance=1.25) -> List:
     vertical_groups = {}
     for block in blocks:
         group_key = round(block["bbox"][1] / tolerance) * tolerance
-        if group_key not in vertical_groups:
-            vertical_groups[group_key] = []
         vertical_groups[group_key].append(block)
 
     # Sort each group horizontally and flatten the groups into a single list
@@ -93,21 +91,16 @@ def sort_blocks(blocks: List, tolerance=1.25) -> List:
 
 
 def merge_text(page: Page, sort=False, hyphens=False) -> str:
-    text = ""
     if sort:
         page["blocks"] = sort_blocks(page["blocks"])
 
     for block in page["blocks"]:
-        block_text = ""
         for line in block["lines"]:
-            line_text = ""
             for span in line["spans"]:
                 line_text += span["text"]
-            line_text = postprocess_text(line_text)
             line_text = line_text.rstrip() + "\n"
 
             block_text += line_text
         block_text = block_text.rstrip() + "\n\n"
-        text += block_text
     text = handle_hyphens(text, keep_hyphens=hyphens)
     return text
