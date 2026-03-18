@@ -180,45 +180,83 @@ def _reconstruct_spans(orig_span: dict, links: List[Link]) -> List[Span]:
     """
     Reconstructs the spans by breaking them up into smaller spans based on the links.
     """
-    spans: List[Span] = []
-    span: Span = None
-    link_bboxes = [Bbox(link['bbox']) for link in links]
-
-    for char in orig_span['chars']:
-        char_bbox = Bbox(char['bbox'].bbox)
-        intersections: List[Tuple[float, Link]] = []
-        for i, link_bbox in enumerate(link_bboxes):
-            if char_bbox.area > 0:
-                area = link_bbox.intersection_area(char_bbox)
-            else:
-                area = link_bbox.intersection_area(Bbox(char['bbox'].bbox, ensure_nonzero_area=True))
-            if area > 0:
-                intersections.append((area, links[i]))
-
-        current_url = ''
-        if intersections:
-            intersections.sort(key=lambda x: x[0], reverse=True)
-            current_url = intersections[0][1]['url']
-
-        if not span or current_url != span['url']:
-            span = {
-                "bbox": char_bbox,
-                "text": char["char"],
-                "rotation": char["rotation"],
-                "font": char["font"],
-                "char_start_idx": char["char_idx"],
-                "char_end_idx": char["char_idx"],
-                "chars": [char],
-                "url": current_url,
+    if not links:
+        return [orig_span]
+    
+    # Get the original span's bbox
+    orig_bbox = orig_span['bbox'].bbox if hasattr(orig_span['bbox'], 'bbox') else orig_span['bbox']
+    
+    # If there's no character-level info, we can't split precisely
+    # Just attach links to the whole span
+    if 'chars' not in orig_span:
+        result_span = dict(orig_span)
+        result_span['links'] = links
+        return [result_span]
+    
+    chars = orig_span['chars']
+    if not chars:
+        return [orig_span]
+    
+    result_spans = []
+    covered_char_indices = set()
+    
+    for link in links:
+        link_bbox = link['bbox']
+        link_left = link_bbox[0]
+        link_right = link_bbox[2]
+        
+        # Find chars that overlap with the link in x-direction
+        linked_char_indices = []
+        for idx, char in enumerate(chars):
+            char_bbox = char['bbox']
+            char_left = char_bbox[0]
+            char_right = char_bbox[2]
+            
+            # Check for horizontal overlap
+            if char_left < link_right and char_right > link_left:
+                linked_char_indices.append(idx)
+        
+        if linked_char_indices:
+            covered_char_indices.update(linked_char_indices)
+            
+            # Create span for this link's characters
+            linked_chars = [chars[i] for i in linked_char_indices]
+            linked_text = ''.join(c['text'] for c in linked_chars)
+            linked_bbox = [
+                min(c['bbox'][0] for c in linked_chars),
+                min(c['bbox'][1] for c in linked_chars),
+                max(c['bbox'][2] for c in linked_chars),
+                max(c['bbox'][3] for c in linked_chars)
+            ]
+            
+            new_span: Span = {
+                'text': linked_text,
+                'bbox': linked_bbox,
+                'chars': linked_chars,
+                'links': [link]
             }
-            spans.append(span)
-        else:
-            span['text'] += char['char']
-            span['char_end_idx'] = char['char_idx']
-            span['bbox'] = span['bbox'].merge(char_bbox)
-            span['chars'].append(char)
-
-    return spans
+            result_spans.append(new_span)
+    
+    # Handle remaining characters not covered by any link
+    uncovered_indices = set(range(len(chars))) - covered_char_indices
+    if uncovered_indices:
+        uncovered_chars = [chars[i] for i in sorted(uncovered_indices)]
+        uncovered_text = ''.join(c['text'] for c in uncovered_chars)
+        uncovered_bbox = [
+            min(c['bbox'][0] for c in uncovered_chars),
+            min(c['bbox'][1] for c in uncovered_chars),
+            max(c['bbox'][2] for c in uncovered_chars),
+            max(c['bbox'][3] for c in uncovered_chars)
+        ]
+        
+        new_span: Span = {
+            'text': uncovered_text,
+            'bbox': uncovered_bbox,
+            'chars': uncovered_chars
+        }
+        result_spans.append(new_span)
+    
+    return result_spans if result_spans else [orig_span]
 
 
 def add_links_and_refs(pages: Pages, pdf_doc: pdfium.PdfDocument):
