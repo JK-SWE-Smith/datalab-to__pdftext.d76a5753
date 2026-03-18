@@ -130,38 +130,56 @@ def get_spans(chars: Chars, superscript_height_threshold: float = 0.8, line_dist
 
 
 def get_lines(spans: Spans) -> Lines:
+    if not spans:
+        return []
+    
+    # Sort spans by vertical position (y_start)
+    sorted_spans = sorted(spans, key=lambda s: s["bbox"].y_start)
+    
     lines: Lines = []
-    line: Line = None
-
-    def line_break():
-        lines.append({"spans": [span], "bbox": span["bbox"], "rotation": span["rotation"]})
-
-    for span in spans:
-        if lines:
-            line = lines[-1]
-
-        if not line:
-            line_break()
-            continue
-
-        # we break if the previous span ends with a linebreak
-        last_text = line["spans"][-1]["text"]
-        if any(last_text.endswith(suffix) for suffix in ["\n", "\x02"]):
-            line_break()
-            continue
-
-        if span["rotation"] != line["rotation"] and abs(span["rotation"] - line["rotation"]) >= 45:
-            line_break()
-            continue
-
-        # sometimes pdfium doesn't inject a linebreak, so we check the span positions
-        if span["bbox"].y_start > line["bbox"].y_end:
-            line_break()
-            continue
-
-        line["spans"].append(span)
-        line["bbox"] = line["bbox"].merge(span["bbox"])
-
+    current_line_spans = [sorted_spans[0]]
+    
+    for i in range(1, len(sorted_spans)):
+        current_span = sorted_spans[i]
+        prev_span = current_line_spans[-1]
+        
+        # Check if current span is on the same line as the previous span
+        # Two spans are on the same line if their vertical positions overlap
+        current_top = current_span["bbox"].y_start
+        current_bottom = current_span["bbox"].y_end
+        prev_top = prev_span["bbox"].y_start
+        prev_bottom = prev_span["bbox"].y_end
+        
+        # Check for vertical overlap
+        if current_top <= prev_bottom and current_bottom >= prev_top:
+            current_line_spans.append(current_span)
+        else:
+            # Create line from current spans
+            merged_bbox = current_line_spans[0]["bbox"]
+            for span in current_line_spans[1:]:
+                merged_bbox = merged_bbox.merge(span["bbox"])
+            
+            lines.append({
+                "spans": current_line_spans,
+                "bbox": merged_bbox,
+                "rotation": current_line_spans[0]["rotation"]
+            })
+            
+            # Start new line
+            current_line_spans = [current_span]
+    
+    # Don't forget the last line
+    if current_line_spans:
+        merged_bbox = current_line_spans[0]["bbox"]
+        for span in current_line_spans[1:]:
+            merged_bbox = merged_bbox.merge(span["bbox"])
+        
+        lines.append({
+            "spans": current_line_spans,
+            "bbox": merged_bbox,
+            "rotation": current_line_spans[0]["rotation"]
+        })
+    
     return lines
 
 
