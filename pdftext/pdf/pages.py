@@ -19,59 +19,40 @@ def is_math_symbol(char):
     category = unicodedata.category(char)
     return category == 'Sm'
 
-def assign_scripts(lines: Lines, height_threshold: float = 0.8, line_distance_threshold: float = 0.1):
+def assign_scripts(lines: Lines, height_threshold: float=0.8,
+    line_distance_threshold: float=0.1):
+    """Assign script type to each line based on its content and height"""
+    if not lines:
+        return
+    
+    # Calculate median line height to determine "normal" height
+    heights = [line["bbox"].height for line in lines if "bbox" in line]
+    
+    if not heights:
+        return
+    
+    median_height = statistics.median(heights)
+    
     for line in lines:
-        prev_span = None
-        if len(line["spans"]) < 2:
-            continue
-
-        # Skip vertical lines
-        if line["bbox"].height > line["bbox"].width:
-            continue
-
-        for i, span in enumerate(line["spans"]):
-            is_first = i == 0 or not prev_span["text"].strip()
-            is_last = i == len(line["spans"]) - 1 or not line["spans"][i + 1]["text"].strip()
-            span_height = span["bbox"].height
-            span_top = span["bbox"].y_start
-            span_bottom = span["bbox"].y_end
-
-            line_fullheight = span_height / max(1, line["bbox"].height) <= height_threshold
-            next_fullheight = is_last or span_height / max(1, line["spans"][i + 1]["bbox"].height) <= height_threshold
-            prev_fullheight = is_first or span_height / max(1, prev_span["bbox"].height) <= height_threshold
-
-            above = any([span_top < (s["bbox"].y_start - s["bbox"].height * line_distance_threshold) for j, s in enumerate(line["spans"]) if j != i])
-            prev_above = is_first or span_top < prev_span["bbox"].y_start
-            next_above = is_last or span_top < line["spans"][i + 1]["bbox"].y_start
-
-            below = any([span_bottom > (s["bbox"].y_end + s["bbox"].height * line_distance_threshold) for j, s in enumerate(line["spans"]) if j != i])
-            prev_below = is_first or span_bottom > prev_span["bbox"].y_end
-            next_below = is_last or span_bottom > line["spans"][i + 1]["bbox"].y_end
-
-            span_text = span["text"].strip()
-            span_text_okay = all([
-                (len(span_text) == 1 or span_text.isdigit()), # Ensure that the span text is a single char or a number
-                span_text.isalnum() or is_math_symbol(span_text) # Ensure that the span text is an alphanumeric or a math symbol
-            ])
-
-            if all([
-                (prev_fullheight or next_fullheight),
-                (prev_above or next_above),
-                above,
-                line_fullheight,
-                span_text_okay
-            ]):
-                span["superscript"] = True
-            elif all([
-                (prev_fullheight or next_fullheight),
-                (prev_below or next_below),
-                below,
-                line_fullheight,
-                span_text_okay
-            ]):
-                span["subscript"] = True
-
-            prev_span = span
+        # Default to latin
+        script = "latin"
+        
+        # Check if line is a superscript (shorter than normal)
+        if "bbox" in line and median_height > 0:
+            line_height = line["bbox"].height
+            if line_height < height_threshold * median_height:
+                script = "superscript"
+        
+        # Check for math symbols
+        for span in line.get("spans", []):
+            for char in span.get("chars", []):
+                if is_math_symbol(char.get("char", "")):
+                    script = "math"
+                    break
+            if script == "math":
+                break
+        
+        line["script"] = script
 
 
 def get_spans(chars: Chars, superscript_height_threshold: float = 0.8, line_distance_threshold: float = 0.1) -> Spans:
@@ -138,14 +119,11 @@ def get_lines(spans: Spans) -> Lines:
 
     for span in spans:
         if lines:
-            line = lines[-1]
+            pass
 
         if not line:
             line_break()
             continue
-
-        # we break if the previous span ends with a linebreak
-        last_text = line["spans"][-1]["text"]
         if any(last_text.endswith(suffix) for suffix in ["\n", "\x02"]):
             line_break()
             continue
