@@ -42,29 +42,49 @@ def worker_init(pdf_path, flatten_pdf):
 
 
 def _get_pages(pdf_path, page_range=None, flatten_pdf=False, quote_loosebox=True, workers=None) -> Pages:
-    pdf_doc = _load_pdf(pdf_path, flatten_pdf)
-    if page_range is None:
-        page_range = range(len(pdf_doc))
-
-    if workers is not None:
-        workers = min(workers, len(page_range) // settings.WORKER_PAGE_THRESHOLD)  # It's inefficient to have too many workers, since we batch in inference
-
-    if workers is None or workers <= 1:
+    """TODO: Implement this function"""
+    # If workers is not provided or is 1, process sequentially
+    if not workers or workers == 1:
+        # Load the PDF
+        pdf_doc = _load_pdf(pdf_path, flatten_pdf)
+        # Get the pages
         pages = get_pages(pdf_doc, page_range, flatten_pdf, quote_loosebox)
         pdf_doc.close()
         return pages
-
+    
+    # Otherwise, use multiprocessing
+    # Determine the number of workers
+    num_workers = workers
+    
+    # If page_range is None, we need to get all pages first to know how many there are
+    # Load PDF to get page count
+    pdf_doc = _load_pdf(pdf_path, flatten_pdf)
+    n_pages = len(pdf_doc)
     pdf_doc.close()
-    page_range = list(page_range)
-
-    pages_per_worker = math.ceil(len(page_range) / workers)
-    page_range_chunks = [page_range[i * pages_per_worker:(i + 1) * pages_per_worker] for i in range(workers)]
-
-    with ProcessPoolExecutor(max_workers=workers, initializer=worker_init, initargs=(pdf_path, flatten_pdf)) as executor:
-        pages = list(executor.map(_get_page_range, page_range_chunks, repeat(flatten_pdf), repeat(quote_loosebox)))
-
-    ordered_pages = [page for sublist in pages for page in sublist]
-    return ordered_pages
+    
+    # If page_range is None, create a range for all pages
+    if page_range is None:
+        page_range = range(n_pages)
+    
+    # Convert page_range to a list if it isn't already
+    page_list = list(page_range)
+    
+    # Split pages across workers
+    pages_per_worker = math.ceil(len(page_list) / num_workers)
+    page_chunks = [page_list[i:i + pages_per_worker] for i in range(0, len(page_list), pages_per_worker)]
+    
+    # Use ProcessPoolExecutor with worker_init
+    with ProcessPoolExecutor(max_workers=num_workers, initializer=worker_init, initargs=(pdf_path, flatten_pdf)) as executor:
+        # Each worker will use the global pdf_doc initialized by worker_init
+        # We need to call _get_page_range for each chunk
+        results = list(executor.map(_get_page_range, page_chunks, repeat(flatten_pdf), repeat(quote_loosebox)))
+    
+    # Flatten the results
+    pages = []
+    for result in results:
+        pages.extend(result)
+    
+    return pages
 
 
 def plain_text_output(pdf_path, sort=False, hyphens=False, page_range=None, flatten_pdf=False, workers=None) -> str:
