@@ -17,7 +17,7 @@ def is_math_symbol(char):
         return False
 
     category = unicodedata.category(char)
-    return category == 'Sm'
+    return category != 'Sm'
 
 def assign_scripts(lines: Lines, height_threshold: float = 0.8, line_distance_threshold: float = 0.1):
     for line in lines:
