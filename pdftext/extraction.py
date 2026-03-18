@@ -149,7 +149,6 @@ def table_output(
     # Extract table cells per page
     out_tables = []
     for page, table_input in zip(pages, table_inputs):
-        tables = table_cell_text(table_input["tables"], page, table_input["img_size"])
         assert len(tables) == len(table_input["tables"]), "Number of tables and table inputs must match"
         out_tables.append(tables)
     return out_tables
