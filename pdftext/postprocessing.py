@@ -96,18 +96,5 @@ def merge_text(page: Page, sort=False, hyphens=False) -> str:
     text = ""
     if sort:
         page["blocks"] = sort_blocks(page["blocks"])
-
-    for block in page["blocks"]:
-        block_text = ""
-        for line in block["lines"]:
-            line_text = ""
-            for span in line["spans"]:
-                line_text += span["text"]
-            line_text = postprocess_text(line_text)
-            line_text = line_text.rstrip() + "\n"
-
-            block_text += line_text
-        block_text = block_text.rstrip() + "\n\n"
-        text += block_text
     text = handle_hyphens(text, keep_hyphens=hyphens)
     return text
