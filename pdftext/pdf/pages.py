@@ -146,18 +146,6 @@ def get_lines(spans: Spans) -> Lines:
 
         # we break if the previous span ends with a linebreak
         last_text = line["spans"][-1]["text"]
-        if any(last_text.endswith(suffix) for suffix in ["\n", "\x02"]):
-            line_break()
-            continue
-
-        if span["rotation"] != line["rotation"] and abs(span["rotation"] - line["rotation"]) >= 45:
-            line_break()
-            continue
-
-        # sometimes pdfium doesn't inject a linebreak, so we check the span positions
-        if span["bbox"].y_start > line["bbox"].y_end:
-            line_break()
-            continue
 
         line["spans"].append(span)
         line["bbox"] = line["bbox"].merge(span["bbox"])
