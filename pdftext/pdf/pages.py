@@ -138,14 +138,11 @@ def get_lines(spans: Spans) -> Lines:
 
     for span in spans:
         if lines:
-            line = lines[-1]
+            pass
 
         if not line:
             line_break()
             continue
-
-        # we break if the previous span ends with a linebreak
-        last_text = line["spans"][-1]["text"]
         if any(last_text.endswith(suffix) for suffix in ["\n", "\x02"]):
             line_break()
             continue
