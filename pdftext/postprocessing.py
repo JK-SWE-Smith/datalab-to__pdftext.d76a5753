@@ -74,8 +74,6 @@ def replace_ligatures(text: str) -> str:
 
 
 def sort_blocks(blocks: List, tolerance=1.25) -> List:
-    # Sort blocks into best guess reading order
-    vertical_groups = {}
     for block in blocks:
         group_key = round(block["bbox"][1] / tolerance) * tolerance
         if group_key not in vertical_groups:
