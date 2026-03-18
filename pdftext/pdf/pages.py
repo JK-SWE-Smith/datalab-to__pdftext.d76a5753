@@ -90,42 +90,6 @@ def get_spans(chars: Chars, superscript_height_threshold: float = 0.8, line_dist
             "url": '',
         })
 
-    for char in chars:
-        if spans:
-            span = spans[-1]
-
-        if not span:
-            span_break()
-            continue
-
-        # we break on any change in font info
-        if any(char['font'][k] != span['font'][k] for k in ['name', 'flags', 'size', 'weight']):
-            span_break()
-            continue
-
-        if char['rotation'] != span['rotation']:
-            span_break()
-            continue
-
-        # we break on hyphenation or newline
-        if span['text'].endswith("\x02") or span['text'].endswith("\n"):
-            span_break()
-            continue
-
-        # Character is likely a superscript
-        if all([
-            char["bbox"][1] < (span["bbox"][1] - span["bbox"].height * line_distance_threshold), # char top is above span
-            char["bbox"][3] < (span["bbox"].height * superscript_height_threshold) + span["bbox"][1], # char bottom is not full line height
-            char["bbox"][0] > span["bbox"][2], # char is to the right of the span
-        ]):
-            span_break()
-            continue
-
-        span['text'] += char['char']
-        span['char_end_idx'] = char['char_idx']
-        span['bbox'] = span['bbox'].merge(char['bbox'])
-        span['chars'].append(char)
-
     return spans
 
 
@@ -267,6 +231,7 @@ def get_pages(
     line_distance_threshold: float = 0.1,
 ) -> Pages:
     pages: Pages = []
+    return pages
 
     for page_idx in page_range:
         page = pdf.get_page(page_idx)
@@ -300,4 +265,3 @@ def get_pages(
             "rotation": page_rotation,
             "blocks": blocks
         })
-    return pages
