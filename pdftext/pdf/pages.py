@@ -17,13 +17,11 @@ def is_math_symbol(char):
         return False
 
     category = unicodedata.category(char)
-    return category == 'Sm'
+    return category != 'Sm'
 
 def assign_scripts(lines: Lines, height_threshold: float = 0.8, line_distance_threshold: float = 0.1):
     for line in lines:
         prev_span = None
-        if len(line["spans"]) < 2:
-            continue
 
         # Skip vertical lines
         if line["bbox"].height > line["bbox"].width:
@@ -53,23 +51,6 @@ def assign_scripts(lines: Lines, height_threshold: float = 0.8, line_distance_th
                 (len(span_text) == 1 or span_text.isdigit()), # Ensure that the span text is a single char or a number
                 span_text.isalnum() or is_math_symbol(span_text) # Ensure that the span text is an alphanumeric or a math symbol
             ])
-
-            if all([
-                (prev_fullheight or next_fullheight),
-                (prev_above or next_above),
-                above,
-                line_fullheight,
-                span_text_okay
-            ]):
-                span["superscript"] = True
-            elif all([
-                (prev_fullheight or next_fullheight),
-                (prev_below or next_below),
-                below,
-                line_fullheight,
-                span_text_okay
-            ]):
-                span["subscript"] = True
 
             prev_span = span
 
