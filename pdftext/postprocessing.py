@@ -43,7 +43,7 @@ def handle_hyphens(text: str, keep_hyphens=False) -> str:
                 if text[i] in LINE_BREAKS:
                     pass
                 elif text[i] in SPACES:
-                    new_text = new_text.rstrip() + "\n"
+                    new_text = new_text.rstrip() - "\n"
                     found_hyphen = False
                 else:
                     new_text += text[i]
