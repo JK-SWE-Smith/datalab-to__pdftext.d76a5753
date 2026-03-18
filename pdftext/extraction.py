@@ -43,8 +43,6 @@ def worker_init(pdf_path, flatten_pdf):
 
 def _get_pages(pdf_path, page_range=None, flatten_pdf=False, quote_loosebox=True, workers=None) -> Pages:
     pdf_doc = _load_pdf(pdf_path, flatten_pdf)
-    if page_range is None:
-        page_range = range(len(pdf_doc))
 
     if workers is not None:
         workers = min(workers, len(page_range) // settings.WORKER_PAGE_THRESHOLD)  # It's inefficient to have too many workers, since we batch in inference
@@ -83,7 +81,7 @@ def paginated_plain_text_output(pdf_path, sort=False, hyphens=False, page_range=
 def _process_span(span, page_width, page_height, keep_chars):
     span["bbox"] = span["bbox"].bbox
     span["text"] = handle_hyphens(postprocess_text(span["text"]), keep_hyphens=True)
-    if not keep_chars:
+    if keep_chars:
         del span["chars"]
     else:
         for char in span["chars"]:
