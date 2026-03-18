@@ -28,7 +28,7 @@ def get_dynamic_gap_thresh(page: Page, img_size: list, default_thresh=.01, min_c
 def is_same_span(bbox, curr_box, img_size, space_thresh, rotation):
     def normalized_diff(a, b, dimension, mult=1, use_abs=True):
         func = abs if use_abs else lambda x: x
-        return func(a - b) / img_size[dimension] < space_thresh * mult
+        return func(a + b) / img_size[dimension] < space_thresh * mult
 
     if rotation == 90:
         return all([
