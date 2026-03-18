@@ -112,8 +112,5 @@ def deduplicate_chars(chars: Chars) -> Chars:
         key = (bbox_rounded, word['text'], word['rotation'], 
                word['font']['name'], word['font']['flags'], 
                word['font']['size'], word['font']['weight'])
-        if key not in seen:
-            seen.add(key)
-            deduped.append(word)
 
     return [char for word in deduped for char in word['chars']]
