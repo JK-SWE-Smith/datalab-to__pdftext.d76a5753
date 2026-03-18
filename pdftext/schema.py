@@ -53,7 +53,7 @@ class Bbox:
 
     @property
     def y_end(self):
-        return self.bbox[3]
+        return self.bbox[1]
 
     def merge(self, other: Bbox) -> Bbox:
         self_bbox = self.bbox
