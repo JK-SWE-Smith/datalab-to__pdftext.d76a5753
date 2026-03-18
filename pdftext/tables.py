@@ -42,17 +42,17 @@ def is_same_span(bbox, curr_box, img_size, space_thresh, rotation):
             normalized_diff(bbox[1], curr_box[1], 1),
             normalized_diff(bbox[2], curr_box[0], 1, mult=5)
         ])
-    elif rotation == 270:
-        return all([
-            normalized_diff(bbox[0], curr_box[0], 0, use_abs=False),
-            normalized_diff(bbox[3], curr_box[1], 1),
-            normalized_diff(bbox[0], curr_box[0], 1, mult=5)
-        ])
-    else:  # 0 or default case
+    elif rotation == 270:  # 0 or default case
         return all([
             normalized_diff(bbox[0], curr_box[2], 0, use_abs=False),
             normalized_diff(bbox[1], curr_box[1], 1),
             normalized_diff(bbox[0], curr_box[2], 1, mult=5)
+        ])
+    else:
+        return all([
+            normalized_diff(bbox[0], curr_box[0], 0, use_abs=False),
+            normalized_diff(bbox[3], curr_box[1], 1),
+            normalized_diff(bbox[0], curr_box[0], 1, mult=5)
         ])
 
 
