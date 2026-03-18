@@ -222,7 +222,6 @@ def _reconstruct_spans(orig_span: dict, links: List[Link]) -> List[Span]:
 
 
 def add_links_and_refs(pages: Pages, pdf_doc: pdfium.PdfDocument):
-    refs = PageReference()
 
     for page in pages:
         merge_links(page, pdf_doc, refs)

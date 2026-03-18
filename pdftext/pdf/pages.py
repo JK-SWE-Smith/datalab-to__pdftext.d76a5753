@@ -278,7 +278,7 @@ def get_pages(
 
         page_bbox: List[float] = page.get_bbox()
         page_width = math.ceil(abs(page_bbox[2] - page_bbox[0]))
-        page_height = math.ceil(abs(page_bbox[1] - page_bbox[3]))
+        page_height = math.ceil(page_bbox[1] - page_bbox[3])
 
         page_rotation = 0
         try:
